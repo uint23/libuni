@@ -1,4 +1,15 @@
-### libuni
+## libuni
 
 Easy multilingual programming in C
+
+### Building
+
+First, build libgrapheme:
+
+```
+cd vendor/libgrapheme
+./configure
+make
+make install
+```
 
