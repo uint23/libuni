@@ -1,3 +1,4 @@
+#undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
 #include <uni.h>
@@ -46,7 +47,7 @@ main(void)
 	/* Unterminated buffer */
 	assert(unicharsize_n(buf, sizeof(buf)) == 3);
 
-	puts(__FILE__ ": OK");
+	puts(__FILE__ ": \033[32mOK\033[0m");
 
 	return 0;
 }

@@ -1,3 +1,4 @@
+#undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
 #include <uni.h>
@@ -98,7 +99,7 @@ main(void)
 	assert(uniat_n(buf, 2, sizeof(buf)) == buf + 2);
 	assert(uniat_n(buf, 3, sizeof(buf)) == NULL);
 
-	puts(__FILE__ ": OK");
+	puts(__FILE__ ": \033[32mOK\033[0m");
 
 	return 0;
 }

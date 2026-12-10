@@ -1,3 +1,4 @@
+#undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
 #include <uni.h>
@@ -28,7 +29,7 @@ main(void)
 
 	assert(unilen_n("abc", 3) == 3);
 
-	puts(__FILE__ ": OK");
+	puts(__FILE__ ": \033[32mOK\033[0m");
 
 	return 0;
 }
