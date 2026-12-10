@@ -11,6 +11,13 @@ struct unichar {
 	size_t      len;
 };
 
+/* Return a pointer to the i^th grapheme in s. Return NULL if i is out of bounds */
+const char* uniat(const char* s, size_t i);
+
+/* Return a pointer to the i^th grapheme in s, reading at most n bytes. Return
+   NULL if i is out of bounds */
+const char* uniat_n(const char* s, size_t i, size_t);
+
 /* Return the size in bytes of the first grapheme in s */
 size_t unicharsize(const char* s);
 

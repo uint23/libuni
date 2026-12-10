@@ -5,6 +5,30 @@
 #include "uni.h"
 #include "backend.h"
 
+const char*
+uniat(const char* s, size_t i)
+{
+	return uniat_n(s, i, (size_t)-1);
+}
+
+const char*
+uniat_n(const char* s, size_t i, size_t n)
+{
+	size_t step;
+
+	while (n > 0 && *s) {
+		if (i == 0)
+			return s;
+
+		step = unicharsize_n(s, n);
+		s += step;
+		n -= step;
+		i--;
+	}
+
+	return NULL;
+}
+
 size_t
 unicharsize(const char* s)
 {
