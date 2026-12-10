@@ -18,14 +18,14 @@ OUT = build/libuni.a
 
 all: ${OUT}
 
-${OUT}: ${OBJ} ${GRAPHEME}
+${OUT}: ${OBJ} ${LIBGRAPHEME}
 	${AR} rcs $@ ${OBJ}
 
 build/uni.o: ${SRC} ${HDR}
 	mkdir -p build
 	${CC} ${CPPFLAGS} ${CFLAGS} -ansi -c ${SRC} -o $@
 
-build/backend.o: ${BACKEND} ${HDR} ${GRAPHEME}
+build/backend.o: ${BACKEND} ${HDR} ${LIBGRAPHEME}
 	mkdir -p build
 	${CC} ${CPPFLAGS} ${CFLAGS} ${BACKEND_STD} -c ${BACKEND} -o $@
 
@@ -37,4 +37,7 @@ clean:
 
 distclean: clean
 	cd vendor/libgrapheme && ${MAKE} clean
+
+tests: ${OUT}
+	cd tests && ${MAKE} test
 
