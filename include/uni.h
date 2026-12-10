@@ -3,12 +3,25 @@
 
 #include <stddef.h>
 
-/* get the length of a string s. returns number of graphemes s contains */
+/* representation of a single grapheme */
+typedef struct unichar unichar;
+
+struct unichar {
+	const char* chr;
+	size_t      len;
+};
+
+/* Returns the length of a string s in graphemes */
 size_t unilen(const char* s);
 
-/* get the length of a string s, limited to reading n bytes. returns number of
- * graphemes s contains */
+/* Returns the length of a string s in graphemes, reading at most n bytes */
 size_t unilen_n(const char* s, size_t n);
+
+/* Return the size in bytes of the first grapheme in s */
+size_t unicharsize(const char* s);
+
+/* Return the size of the first grapheme in s in bytes, reading at most n bytes. */
+size_t unicharsize_n(const char* s, size_t n);
 
 #endif /* UNI_H */
 

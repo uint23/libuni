@@ -6,7 +6,7 @@ CPPFLAGS = -I../include
 LDFLAGS = -L../build -L../vendor/libgrapheme
 LIBS = -luni -lgrapheme
 
-TESTS = len
+TESTS = len charsize
 
 all: ${TESTS}
 
