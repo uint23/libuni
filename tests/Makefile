@@ -1,12 +1,12 @@
 .POSIX:
 
 CC = cc
-CFLAGS = -ansi -Wall -Wextra -Wpedantic
+CFLAGS = -std=c99 -Wall -Wextra
 CPPFLAGS = -I../include
 LDFLAGS = -L../build -L../vendor/libgrapheme
 LIBS = -luni -lgrapheme
 
-TESTS = 1 2 3
+TESTS = len
 
 all: ${TESTS}
 
