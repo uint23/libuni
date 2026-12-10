@@ -6,6 +6,21 @@
 #include "backend.h"
 
 size_t
+unicharsize(const char* s)
+{
+	return unicharsize_n(s, (size_t)-1);
+}
+
+size_t
+unicharsize_n(const char* s, size_t n)
+{
+	if (n == 0 || *s == '\0')
+		return 0;
+
+	return backend_next_grapheme(s, n);
+}
+
+size_t
 unilen(const char *s)
 {
 	return unilen_n(s, strlen(s));
@@ -29,20 +44,5 @@ unilen_n(const char* s, size_t n)
 	}
 
 	return count;
-}
-
-size_t
-unicharsize(const char* s)
-{
-	return unicharsize_n(s, (size_t)-1);
-}
-
-size_t
-unicharsize_n(const char* s, size_t n)
-{
-	if (n == 0 || *s == '\0')
-		return 0;
-
-	return backend_next_grapheme(s, n);
 }
 
