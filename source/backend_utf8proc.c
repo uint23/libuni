@@ -3,6 +3,16 @@
 
 #include "backend.h"
 
+static utf8proc_ssize_t
+decodelen(size_t n)
+{
+	if (n == (size_t)-1)
+		return -1;
+	if (n > (size_t)PTRDIFF_MAX)
+		return PTRDIFF_MAX;
+	return (utf8proc_ssize_t)n;
+}
+
 size_t
 backend_next_grapheme(const char* s, size_t n)
 {
@@ -16,24 +26,21 @@ backend_next_grapheme(const char* s, size_t n)
 
 	str = (const utf8proc_uint8_t*)s;
 	limit = n;
-	step = utf8proc_iterate(str, n == (size_t)-1 ? -1 :
-	    (utf8proc_ssize_t)(n > (size_t)PTRDIFF_MAX ? PTRDIFF_MAX : n),
-	    &prev);
+	step = utf8proc_iterate(str, decodelen(n), &prev);
 	if (step <= 0)
 		return 1;
 
 	pos = (size_t)step;
 	state = 0;
 	while (pos < limit && s[pos] != '\0') {
-		step = utf8proc_iterate(str + pos,
-		    limit == (size_t)-1 ? -1 :
-		    (utf8proc_ssize_t)(limit - pos > (size_t)PTRDIFF_MAX ?
-		    PTRDIFF_MAX : limit - pos), &curr);
+		step = utf8proc_iterate(str + pos, decodelen(limit == (size_t)-1 ? limit : limit - pos), &curr);
 		if (step <= 0)
 			break;
+
 		next = pos + (size_t)step;
 		if (utf8proc_grapheme_break_stateful(prev, curr, &state))
 			break;
+
 		pos = next;
 		prev = curr;
 	}
@@ -46,18 +53,34 @@ backend_valid_utf8(const char* s, size_t n)
 {
 	utf8proc_int32_t rune;
 	utf8proc_ssize_t step;
-	size_t len;
 
 	while (n > 0 && *s) {
-		len = n > (size_t)PTRDIFF_MAX ? (size_t)PTRDIFF_MAX : n;
-		step = utf8proc_iterate((const utf8proc_uint8_t*)s,
-		    (utf8proc_ssize_t)len, &rune);
+		step = utf8proc_iterate((const utf8proc_uint8_t*)s, decodelen(n), &rune);
 		if (step <= 0)
 			return 0;
+
 		s += step;
 		n -= (size_t)step;
 	}
 
 	return 1;
+}
+
+char*
+backend_normalise(const char* s, size_t n, int compose)
+{
+	utf8proc_uint8_t* out;
+	unsigned int options;
+	utf8proc_ssize_t result;
+
+	if (n > (size_t)PTRDIFF_MAX)
+		return NULL;
+
+	options = UTF8PROC_STABLE | (compose ? UTF8PROC_COMPOSE : UTF8PROC_DECOMPOSE);
+	result = utf8proc_map((const utf8proc_uint8_t*)s, (utf8proc_ssize_t)n, &out, options);
+	if (result < 0)
+		return NULL;
+
+	return (char*)out;
 }
 

@@ -5,6 +5,17 @@
 #include "uni.h"
 #include "backend.h"
 
+static size_t
+strlen_n(const char* s, size_t n)
+{
+	size_t len;
+
+	for (len = 0; len < n && s[len] != '\0'; len++)
+		;
+
+	return len;
+}
+
 const char*
 uniat(const char* s, size_t i)
 {
@@ -55,9 +66,7 @@ unilen_n(const char* s, size_t n)
 {
 	size_t len, count, step;
 
-	for (len = 0; (len < n) && (s[len] != '\0'); len++)
-		;
-
+	len = strlen_n(s, n);
 	count = 0;
 
 	while (len > 0) {
@@ -68,6 +77,24 @@ unilen_n(const char* s, size_t n)
 	}
 
 	return count;
+}
+
+char*
+uninorm(const char* s, uninorm_type form)
+{
+	return uninorm_n(s, strlen(s), form);
+}
+
+char*
+uninorm_n(const char* s, size_t n, uninorm_type form)
+{
+	size_t len;
+
+	if (form != UNI_NFC && form != UNI_NFD)
+		return NULL;
+
+	len = strlen_n(s, n);
+	return backend_normalise(s, len, form == UNI_NFC);
 }
 
 int
