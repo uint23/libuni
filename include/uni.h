@@ -27,10 +27,10 @@ const char* uniat(const char* s, size_t i);
 const char* uniat_n(const char* s, size_t i, size_t);
 
 /* Returns the size in bytes of the first grapheme in s */
-size_t unicharsize(const char* s);
+size_t unichrsize(const char* s);
 
 /* Returns the size of the first grapheme in s in bytes, reading at most n bytes. */
-size_t unicharsize_n(const char* s, size_t n);
+size_t unichrsize_n(const char* s, size_t n);
 
 /* Returns
     -1 if s1 < s2

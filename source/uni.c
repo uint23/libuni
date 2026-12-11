@@ -32,7 +32,7 @@ uniat_n(const char* s, size_t i, size_t n)
 		if (i == 0)
 			return s;
 
-		step = unicharsize_n(s, n);
+		step = unichrsize_n(s, n);
 		s += step;
 		n -= step;
 		i--;
@@ -42,13 +42,13 @@ uniat_n(const char* s, size_t i, size_t n)
 }
 
 size_t
-unicharsize(const char* s)
+unichrsize(const char* s)
 {
-	return unicharsize_n(s, (size_t)-1);
+	return unichrsize_n(s, (size_t)-1);
 }
 
 size_t
-unicharsize_n(const char* s, size_t n)
+unichrsize_n(const char* s, size_t n)
 {
 	if (n == 0 || *s == '\0')
 		return 0;
