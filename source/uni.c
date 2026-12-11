@@ -3,9 +3,9 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "uni.h"
 #include "backend.h"
 
+/* ansi c doesn't provide strnlen */
 static size_t
 strlen_n(const char* s, size_t n)
 {
@@ -18,43 +18,59 @@ strlen_n(const char* s, size_t n)
 }
 
 static const char*
-findchr(const char* s, const char* c, size_t n, int reverse, unierror_type* error)
+findstr(const char* s, const char* sub, size_t n, int reverse, unierror_type* error)
 {
-	const char* found;
 	char* needle;
 	char* grapheme;
-	size_t step;
-	int equal;
+	const char* p;
+	const char* found;
+	size_t len, remaining, step, size, offset;
 
-	needle = uninorm(c, UNI_NFC, error);
+	needle = uninorm(sub, UNI_NFC, error);
 	if (!needle)
 		return NULL;
 
-	if (!*needle || unichrsize(needle) != strlen(needle)) {
+	len = strlen(needle);
+	found = NULL;
+	if (len == 0) {
 		free(needle);
-		seterr(UNIERROR_CHR_INVALID_GRAPHEME);
-		return NULL;
+		return s;
 	}
 
-	found = NULL;
 	n = strlen_n(s, n);
 	while (n > 0) {
-		step = unichrsize_n(s, n);
-		grapheme = uninorm_n(s, step, UNI_NFC, error);
-		if (!grapheme) {
-			free(needle);
-			return NULL;
+		p = s;
+		remaining = n;
+		offset = 0;
+
+		while (remaining > 0 && offset < len) {
+			step = unichrsize_n(p, remaining);
+			grapheme = uninorm_n(p, step, UNI_NFC, error);
+			if (!grapheme) {
+				free(needle);
+				return NULL;
+			}
+
+			size = strlen(grapheme);
+			if (size > len - offset ||
+			    memcmp(grapheme, needle + offset, size) != 0) {
+				free(grapheme);
+				break;
+			}
+
+			free(grapheme);
+			offset += size;
+			p += step;
+			remaining -= step;
 		}
 
-		equal = strcmp(grapheme, needle) == 0;
-		free(grapheme);
-
-		if (equal) {
+		if (offset == len) {
 			found = s;
 			if (!reverse)
 				break;
 		}
 
+		step = unichrsize_n(s, n);
 		s += step;
 		n -= step;
 	}
@@ -87,18 +103,6 @@ uniat_n(const char* s, size_t i, size_t n)
 	return NULL;
 }
 
-const char*
-unichr(const char* s, const char* c, unierror_type* error)
-{
-	return unichr_n(s, c, (size_t)-1, error);
-}
-
-const char*
-unichr_n(const char* s, const char* c, size_t n, unierror_type* error)
-{
-	return findchr(s, c, n, 0, error);
-}
-
 size_t
 unichrsize(const char* s)
 {
@@ -126,8 +130,6 @@ unicmp_n(const char* s1, const char* s2, size_t n, unierror_type* error)
 	char* a;
 	char* b;
 	int result;
-
-	seterr(UNIERROR_OK);
 
 	a = uninorm_n(s1, n, UNI_NFC, error);
 	if (!a)
@@ -157,8 +159,6 @@ unierror(unierror_type error)
 	case UNIERROR_NORM_ALLOCATION_FAILED: return "Failed to allocate normalised string";
 	case UNIERROR_NORM_SIZE_OVERFLOW: return "Normalisation size overflow";
 
-	case UNIERROR_CHR_INVALID_GRAPHEME: return "Expected a single grapheme";
-
 	case UNIERROR_LAST:
 	default: return "Unknown error";
 	}
@@ -179,7 +179,7 @@ unilen_n(const char* s, size_t n)
 	count = 0;
 
 	while (len > 0) {
-		step = backend_next_grapheme(s, len);
+		step = unichrsize_n(s, len);
 		s += step;
 		len -= step;
 		count++;
@@ -211,15 +211,27 @@ uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error)
 }
 
 const char*
-unirchr(const char* s, const char* c, unierror_type* error)
+unirstr(const char* s, const char* sub, unierror_type* error)
 {
-	return unirchr_n(s, c, (size_t)-1, error);
+	return unirstr_n(s, sub, (size_t)-1, error);
 }
 
 const char*
-unirchr_n(const char* s, const char* c, size_t n, unierror_type* error)
+unirstr_n(const char* s, const char* sub, size_t n, unierror_type* error)
 {
-	return findchr(s, c, n, 1, error);
+	return findstr(s, sub, n, 1, error);
+}
+
+const char*
+unistr(const char* s, const char* sub, unierror_type* error)
+{
+	return unistr_n(s, sub, (size_t)-1, error);
+}
+
+const char*
+unistr_n(const char* s, const char* sub, size_t n, unierror_type* error)
+{
+	return findstr(s, sub, n, 0, error);
 }
 
 int

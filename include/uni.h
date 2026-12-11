@@ -16,8 +16,6 @@ typedef enum {
 	UNIERROR_NORM_ALLOCATION_FAILED,
 	UNIERROR_NORM_SIZE_OVERFLOW,
 
-	UNIERROR_CHR_INVALID_GRAPHEME,
-
 	UNIERROR_LAST
 } unierror_type;
 
@@ -27,17 +25,6 @@ const char* uniat(const char* s, size_t i);
 /* Returns a pointer to the i^th grapheme in s, reading at most n bytes. Return
    NULL if i is out of bounds */
 const char* uniat_n(const char* s, size_t i, size_t);
-
-/* Returns a pointer to the first occurrence of the grapheme c in s. Returns
-   NULL if not found. Returns NULL and sets error (if provided) on failure.
-   Note: Both graphemes are NFC normalised before comparison */
-const char* unichr(const char* s, const char* c, unierror_type* error);
-
-/* Returns a pointer to the first occurrence of the grapheme c in s, reading at
-   most n bytes from s. Returns NULL if not found. Returns NULL and sets error
-   (if provided) on failure.
-   Note: Both graphemes are NFC normalised before comparison */
-const char* unichr_n(const char* s, const char* c, size_t n, unierror_type* error);
 
 /* Returns the size in bytes of the first grapheme in s */
 size_t unichrsize(const char* s);
@@ -82,16 +69,31 @@ char* uninorm(const char* s, uninorm_type form, unierror_type* error);
    must be freed */
 char* uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error);
 
-/* Returns a pointer to the last occurrence of the grapheme c in s. Returns
+/* Returns a pointer to the last occurrence of the substring sub in s. Returns
    NULL if not found. Returns NULL and sets error (if provided) on failure.
-   Note: Both graphemes are NFC normalised before comparison */
-const char* unirchr(const char* s, const char* c, unierror_type* error);
+   Note: Both strings are NFC normalised before comparison. Only whole
+         graphemes are matched. Returns s if sub is empty */
+const char* unirstr(const char* s, const char* sub, unierror_type* error);
 
-/* Returns a pointer to the last occurrence of the grapheme c in s, reading at
-   most n bytes from s. Returns NULL if not found. Returns NULL and sets error
-   (if provided) on failure.
-   Note: Both graphemes are NFC normalised before comparison */
-const char* unirchr_n(const char* s, const char* c, size_t n, unierror_type* error);
+/* Returns a pointer to the last occurrence of the substring sub in s, reading
+   at most n bytes from s. Returns NULL if not found. Returns NULL and sets
+   error (if provided) on failure.
+   Note: Both strings are NFC normalised before comparison. Only whole
+         graphemes are matched. Returns s if sub is empty */
+const char* unirstr_n(const char* s, const char* sub, size_t n, unierror_type* error);
+
+/* Returns a pointer to the first occurrence of the substring sub in s. Returns
+   NULL if not found. Returns NULL and sets error (if provided) on failure.
+   Note: Both strings are NFC normalised before comparison. Only whole
+         graphemes are matched. Returns s if sub is empty */
+const char* unistr(const char* s, const char* sub, unierror_type* error);
+
+/* Returns a pointer to the first occurrence of the substring sub in s, reading
+   at most n bytes from s. Returns NULL if not found. Returns NULL and sets
+   error (if provided) on failure.
+   Note: Both strings are NFC normalised before comparison. Only whole
+         graphemes are matched. Returns s if sub is empty */
+const char* unistr_n(const char* s, const char* sub, size_t n, unierror_type* error);
 
 /* Returns 1 if provided string is valid. Returns 0 if not valid */
 int univalid(const char* s);
