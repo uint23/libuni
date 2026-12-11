@@ -4,9 +4,20 @@
 #include <stddef.h>
 
 typedef enum {
-	UNI_NFC, /*  */
-	UNI_NFD  /*  */
+	UNI_NFC, /* TODO */
+	UNI_NFD  /* TODO */
 } uninorm_type;
+
+typedef enum {
+	UNIERROR_OK,
+
+	UNIERROR_NORM_UNKNOWN_TYPE,
+	UNIERROR_NORM_INVALID_UTF8,
+	UNIERROR_NORM_ALLOCATION_FAILED,
+	UNIERROR_NORM_SIZE_OVERFLOW,
+
+	UNIERROR_LAST
+} unierror_type;
 
 /* Returns a pointer to the i^th grapheme in s. Returns NULL if i is out of bounds */
 const char* uniat(const char* s, size_t i);
@@ -21,19 +32,42 @@ size_t unicharsize(const char* s);
 /* Returns the size of the first grapheme in s in bytes, reading at most n bytes. */
 size_t unicharsize_n(const char* s, size_t n);
 
+/* Returns
+    -1 if s1 < s2
+     0 if s1 = s2
+     1 if s1 > s2
+   Returns 2 and sets error (if provided) on failure
+   Note: Both strings are NFC normalised before comparison in byte
+         order. For byte-for-byte comparison, use strcmp() */
+int unicmp(const char* s1, const char* s2, unierror_type* error);
+
+/* Returns
+    -1 if s1 < s2
+     0 if s1 = s2
+     1 if s1 > s2
+   reading at most n bytes from each string. Returns 2 and sets error (if
+   provided) on failure
+   Note: Both strings are NFC normalised before comparison in byte
+         order. For byte-for-byte comparison, use strcmp() */
+int unicmp_n(const char* s1, const char* s2, size_t n, unierror_type* error);
+
+/* Returns a string with the error message */
+const char* unierror(unierror_type error);
+
 /* Returns the length of a string s in graphemes */
 size_t unilen(const char* s);
 
 /* Returns the length of a string s in graphemes, reading at most n bytes */
 size_t unilen_n(const char* s, size_t n);
 
-/* Returns a newly allocated, normalised string. Returns NULL on failure. The
-   returned string must be freed */
-char* uninorm(const char* s, uninorm_type form);
+/* Returns a newly allocated, normalised string. Returns NULL and sets error
+   (if provided) on failure. The returned string must be freed */
+char* uninorm(const char* s, uninorm_type form, unierror_type* error);
 
 /* Returns a newly allocated, normalised string, reading at most n bytes.
-   Returns NULL on failure. The returned string must be freed */
-char* uninorm_n(const char* s, size_t n, uninorm_type form);
+   Returns NULL and sets error (if provided) on failure. The returned string
+   must be freed */
+char* uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error);
 
 /* Returns 1 if provided string is valid. Returns 0 if not valid */
 int univalid(const char* s);

@@ -1,6 +1,4 @@
 ## libuni
 
-Easy Unicode Programming in C
-
-### Building
+Easy Unicode Strings in C
 

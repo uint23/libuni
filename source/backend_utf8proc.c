@@ -67,19 +67,33 @@ backend_valid_utf8(const char* s, size_t n)
 }
 
 char*
-backend_normalise(const char* s, size_t n, int compose)
+backend_normalise(const char* s, size_t n, int compose, unierror_type* error)
 {
 	utf8proc_uint8_t* out;
 	unsigned int options;
 	utf8proc_ssize_t result;
 
-	if (n > (size_t)PTRDIFF_MAX)
+	if (n > (size_t)PTRDIFF_MAX) {
+		seterr(UNIERROR_NORM_SIZE_OVERFLOW);
 		return NULL;
+	}
 
 	options = UTF8PROC_STABLE | (compose ? UTF8PROC_COMPOSE : UTF8PROC_DECOMPOSE);
 	result = utf8proc_map((const utf8proc_uint8_t*)s, (utf8proc_ssize_t)n, &out, options);
-	if (result < 0)
+	if (result < 0) {
+		switch (result) {
+		case UTF8PROC_ERROR_NOMEM:
+			seterr(UNIERROR_NORM_ALLOCATION_FAILED);
+			break;
+		case UTF8PROC_ERROR_OVERFLOW:
+			seterr(UNIERROR_NORM_SIZE_OVERFLOW);
+			break;
+		default:
+			seterr(UNIERROR_NORM_INVALID_UTF8);
+			break;
+		}
 		return NULL;
+	}
 
 	return (char*)out;
 }

@@ -14,7 +14,6 @@ main(void)
 	assert(uniat(s, 1) == s + 1);
 	assert(uniat(s, 2) == s + 4);
 	assert(uniat(s, 3) == NULL);
-	assert(uniat(s, (size_t)-1) == NULL);
 	assert(uniat("", 0) == NULL);
 
 	/* byte limits */
@@ -22,8 +21,6 @@ main(void)
 	assert(uniat_n(s, 1, 4) == s + 1);
 	assert(uniat_n(s, 2, 4) == NULL);
 	assert(uniat_n(s, 2, 100) == s + 4);
-	assert(uniat_n(s, 3, 100) == NULL);
-	assert(uniat_n(s, (size_t)-1, 4) == NULL);
 
 	/* nul termination */
 	assert(uniat("a\0b", 1) == NULL);

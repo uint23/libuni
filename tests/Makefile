@@ -6,7 +6,7 @@ CPPFLAGS = -I../include
 LDFLAGS = -L../build -L../vendor/utf8proc
 LIBS = -luni -lutf8proc
 
-TESTS = at charsize len norm valid
+TESTS = at charsize cmp len norm valid
 
 all: ${TESTS}
 

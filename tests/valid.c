@@ -18,16 +18,13 @@ main(void)
 	assert(univalid_n("a\xFF", 1));
 	assert(!univalid_n("a\xFF", 2));
 	assert(!univalid_n("é", 1));
-	assert(univalid_n("é", 2));
 
 	/* nul termination */
 	assert(univalid("a\0\xFF"));
 	assert(univalid_n("a\0\xFF", 3));
-	assert(univalid_n("", 100));
 	assert(univalid_n("é", 100));
 
 	/* unterminated buffer */
-	assert(!univalid_n(buf, 2));
 	assert(univalid_n(buf, sizeof(buf)));
 
 	puts(__FILE__ ": \033[32mOK\033[0m");

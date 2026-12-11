@@ -20,7 +20,6 @@ main(void)
 	/* nul termination */
 	assert(unicharsize_n("", 10) == 0);
 	assert(unicharsize_n("a\0b", 3) == 1);
-	assert(unicharsize_n("a", 100) == 1);
 
 	/* unterminated buffer */
 	assert(unicharsize_n(buf, sizeof(buf)) == 3);

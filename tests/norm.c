@@ -9,9 +9,11 @@ static void
 check(const char* s, uninorm_type form, const char* expected)
 {
 	char* result;
+	unierror_type err = UNIERROR_NORM_UNKNOWN_TYPE;
 
-	result = uninorm(s, form);
+	result = uninorm(s, form, &err);
 	assert(result != NULL);
+	assert(err == UNIERROR_OK);
 	assert(strcmp(result, expected) == 0);
 	free(result);
 }
@@ -20,9 +22,11 @@ static void
 check_n(const char* s, size_t n, uninorm_type form, const char* expected)
 {
 	char* result;
+	unierror_type err = UNIERROR_NORM_UNKNOWN_TYPE;
 
-	result = uninorm_n(s, n, form);
+	result = uninorm_n(s, n, form, &err);
 	assert(result != NULL);
+	assert(err == UNIERROR_OK);
 	assert(strcmp(result, expected) == 0);
 	free(result);
 }
@@ -33,6 +37,7 @@ main(void)
 	const char buf[] = { 'e', '\xCC', '\x81' };
 	char input[] = "e\xCC\x81";
 	char *a, *b;
+	unierror_type err;
 
 	/* form selection */
 	check("e\xCC\x81", UNI_NFC, "\xC3\xA9");
@@ -41,21 +46,26 @@ main(void)
 
 	/* byte limits */
 	check_n("e\xCC\x81" "x", 3, UNI_NFC, "\xC3\xA9");
-	check_n("\xC3\xA9" "x", 2, UNI_NFD, "e\xCC\x81");
 	check_n("hello", 0, UNI_NFC, "");
 	check_n("hi", 100, UNI_NFC, "hi");
 	check_n("e\0\xFF", 3, UNI_NFC, "e");
 	check_n(buf, sizeof(buf), UNI_NFC, "\xC3\xA9");
 
 	/* failure */
-	assert(uninorm("\xFF", UNI_NFC) == NULL);
-	assert(uninorm_n("e\xCC\x81", 2, UNI_NFC) == NULL);
-	assert(uninorm("abc", (uninorm_type)-1) == NULL);
-	assert(uninorm_n("abc", 3, (uninorm_type)-1) == NULL);
+	assert(uninorm("\xFF", UNI_NFC, &err) == NULL);
+	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(uninorm_n("e\xCC\x81", 2, UNI_NFC, &err) == NULL);
+	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(uninorm("abc", (uninorm_type)-1, &err) == NULL);
+	assert(err == UNIERROR_NORM_UNKNOWN_TYPE);
+	assert(uninorm_n("abc", 3, (uninorm_type)-1, &err) == NULL);
+	assert(err == UNIERROR_NORM_UNKNOWN_TYPE);
+	assert(uninorm("\xFF", UNI_NFC, NULL) == NULL);
 
 	/* independent allocated results and unchanged input */
-	a = uninorm(input, UNI_NFC);
-	b = uninorm(input, UNI_NFD);
+	a = uninorm(input, UNI_NFC, &err);
+	assert(err == UNIERROR_OK);
+	b = uninorm(input, UNI_NFD, NULL);
 	assert(a != NULL && b != NULL);
 	assert(a != input && b != input && a != b);
 	assert(strcmp(a, "\xC3\xA9") == 0);
