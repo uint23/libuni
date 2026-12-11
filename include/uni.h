@@ -26,6 +26,25 @@ const char* uniat(const char* s, size_t i);
    NULL if i is out of bounds */
 const char* uniat_n(const char* s, size_t i, size_t);
 
+/* Returns
+    -1 if s1 < s2
+     0 if s1 = s2
+     1 if s1 > s2
+   Returns 2 and sets error (if provided) on failure
+   Note: Both strings are NFD normalised, case folded and NFD normalised
+         again before comparison */
+int unicasecmp(const char* s1, const char* s2, unierror_type* error);
+
+/* Returns
+    -1 if s1 < s2
+     0 if s1 = s2
+     1 if s1 > s2
+   reading at most n bytes from each string. Returns 2 and sets error (if
+   provided) on failure
+   Note: Both strings are NFD normalised, case folded and NFD normalised
+         again before comparison */
+int unicasecmp_n(const char* s1, const char* s2, size_t n, unierror_type* error);
+
 /* Returns a newly allocated, case folded string. Returns NULL and sets error
    (if provided) on failure. The returned string should be freed */
 char* unicasefold(const char* s, unierror_type* error);

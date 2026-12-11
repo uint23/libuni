@@ -17,6 +17,51 @@ strlen_n(const char* s, size_t n)
 	return len;
 }
 
+static char*
+foldnorm(const char* s, size_t n, unierror_type* error)
+{
+	char* a;
+	char* b;
+
+	a = uninorm_n(s, n, UNI_NFD, error);
+	if (!a)
+		return NULL;
+
+	b = unicasefold(a, error);
+	free(a);
+	if (!b)
+		return NULL;
+
+	a = uninorm(b, UNI_NFD, error);
+	free(b);
+
+	return a;
+}
+
+static int
+cmp(const char* s1, const char* s2, size_t n, int fold, unierror_type* error)
+{
+	char* a;
+	char* b;
+	int result;
+
+	a = fold ? foldnorm(s1, n, error) : uninorm_n(s1, n, UNI_NFC, error);
+	if (!a)
+		return 2;
+
+	b = fold ? foldnorm(s2, n, error) : uninorm_n(s2, n, UNI_NFC, error);
+	if (!b) {
+		free(a);
+		return 2;
+	}
+
+	result = strcmp(a, b);
+	free(a);
+	free(b);
+
+	return (result > 0) - (result < 0);
+}
+
 static const char*
 findstr(const char* s, const char* sub, size_t n, int reverse, unierror_type* error)
 {
@@ -103,6 +148,18 @@ uniat_n(const char* s, size_t i, size_t n)
 	return NULL;
 }
 
+int
+unicasecmp(const char* s1, const char* s2, unierror_type* error)
+{
+	return unicasecmp_n(s1, s2, (size_t)-1, error);
+}
+
+int
+unicasecmp_n(const char* s1, const char* s2, size_t n, unierror_type* error)
+{
+	return cmp(s1, s2, n, 1, error);
+}
+
 char*
 unicasefold(const char* s, unierror_type* error)
 {
@@ -140,25 +197,7 @@ unicmp(const char* s1, const char* s2, unierror_type* error)
 int
 unicmp_n(const char* s1, const char* s2, size_t n, unierror_type* error)
 {
-	char* a;
-	char* b;
-	int result;
-
-	a = uninorm_n(s1, n, UNI_NFC, error);
-	if (!a)
-		return 2;
-
-	b = uninorm_n(s2, n, UNI_NFC, error);
-	if (!b) {
-		free(a);
-		return 2;
-	}
-
-	result = strcmp(a, b);
-	free(a);
-	free(b);
-
-	return (result > 0) - (result < 0);
+	return cmp(s1, s2, n, 0, error);
 }
 
 const char*

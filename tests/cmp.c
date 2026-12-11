@@ -37,6 +37,23 @@ main(void)
 	assert(unicmp("a", "b", &err) == -1);
 	assert(err == UNIERROR_OK);
 
+	/* canonical caseless comparison */
+	assert(unicasecmp("Straße", "STRASSE", &err) == 0);
+	assert(err == UNIERROR_OK);
+	assert(unicasecmp("É", "e\xCC\x81", NULL) == 0);
+	assert(unicasecmp("A", "b", NULL) == -1);
+	assert(unicasecmp("B", "a", NULL) == 1);
+	assert(unicasecmp_n("Abx", "aBy", 2, NULL) == 0);
+	assert(unicasecmp_n(a, b, sizeof(a), NULL) == 1);
+	assert(unicasecmp_n("A\0x", "a\0y", 3, NULL) == 0);
+	assert(unicasecmp_n("A", "b", 0, NULL) == 0);
+	assert(unicasecmp("a", "\xFF", &err) > 1);
+	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(unicasecmp_n("é", "a", 1, &err) > 1);
+	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(unicasecmp("A", "a", &err) == 0);
+	assert(err == UNIERROR_OK);
+
 	puts(__FILE__ ": \033[32mOK\033[0m");
 
 	return 0;
