@@ -70,3 +70,15 @@ unilen_n(const char* s, size_t n)
 	return count;
 }
 
+int
+univalid(const char* s)
+{
+	return univalid_n(s, strlen(s));
+}
+
+int
+univalid_n(const char* s, size_t n)
+{
+	return backend_valid_utf8(s, n);
+}
+
