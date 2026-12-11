@@ -3,8 +3,8 @@
 CC = cc
 CFLAGS = -std=c99 -Wall -Wextra
 CPPFLAGS = -I../include
-LDFLAGS = -L../build -L../vendor/libgrapheme
-LIBS = -luni -lgrapheme
+LDFLAGS = -L../build -L../vendor/utf8proc
+LIBS = -luni -lutf8proc
 
 TESTS = at charsize len valid
 
@@ -19,5 +19,5 @@ test: all
 clean:
 	rm -f ${TESTS}
 
-${TESTS}: ../build/libuni.a ../vendor/libgrapheme/libgrapheme.a
+${TESTS}: ../build/libuni.a ../vendor/utf8proc/libutf8proc.a
 
