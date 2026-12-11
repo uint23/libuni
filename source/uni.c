@@ -240,6 +240,24 @@ unilen_n(const char* s, size_t n)
 	return count;
 }
 
+const char*
+uninext(const char* s)
+{
+	return uninext_n(s, (size_t)-1);
+}
+
+const char*
+uninext_n(const char* s, size_t n)
+{
+	size_t step;
+
+	step = unichrsize_n(s, n);
+	if (step == 0 || step == n || s[step] == '\0')
+		return NULL;
+
+	return s + step;
+}
+
 char*
 uninorm(const char* s, uninorm_type form, unierror_type* error)
 {
@@ -260,6 +278,29 @@ uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error)
 
 	len = strlen_n(s, n);
 	return backend_normalise(s, len, form == UNI_NFC, error);
+}
+
+const char*
+uniprev(const char* s, const char* p)
+{
+	return uniprev_n(s, p, (size_t)-1);
+}
+
+const char*
+uniprev_n(const char* s, const char* p, size_t n)
+{
+	size_t step;
+
+	while (n > 0 && s < p && *s) {
+		step = unichrsize_n(s, n);
+		if (s + step == p)
+			return s;
+
+		s += step;
+		n -= step;
+	}
+
+	return NULL;
 }
 
 const char*

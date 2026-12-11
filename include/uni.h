@@ -88,6 +88,14 @@ size_t unilen(const char* s);
 /* Returns the length of a string s in graphemes, reading at most n bytes */
 size_t unilen_n(const char* s, size_t n);
 
+/* Returns a pointer to the next grapheme in s. Returns NULL if there is no
+   next grapheme */
+const char* uninext(const char* s);
+
+/* Returns a pointer to the next grapheme in s, reading at most n bytes.
+   Returns NULL if there is no next grapheme */
+const char* uninext_n(const char* s, size_t n);
+
 /* Returns a newly allocated, normalised string. Returns NULL and sets error
    (if provided) on failure. The returned string should be freed */
 char* uninorm(const char* s, uninorm_type form, unierror_type* error);
@@ -96,6 +104,15 @@ char* uninorm(const char* s, uninorm_type form, unierror_type* error);
    Returns NULL and sets error (if provided) on failure. The returned string
    should be freed */
 char* uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error);
+
+/* Returns a pointer to the grapheme before p in s. Returns NULL if p is not a
+   grapheme boundary or there is no previous grapheme */
+const char* uniprev(const char* s, const char* p);
+
+/* Returns a pointer to the grapheme before p in s, reading at most n bytes.
+   Returns NULL if p is not a grapheme boundary or there is no
+   previous grapheme */
+const char* uniprev_n(const char* s, const char* p, size_t n);
 
 /* Returns a pointer to the last occurrence of the substring sub in s. Returns
    NULL if not found. Returns NULL and sets error (if provided) on failure.
