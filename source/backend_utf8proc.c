@@ -13,6 +13,36 @@ decodelen(size_t n)
 	return (utf8proc_ssize_t)n;
 }
 
+static char*
+map(const char* s, size_t n, unsigned int options, unierror_type* error)
+{
+	utf8proc_uint8_t* out;
+	utf8proc_ssize_t result;
+
+	if (n > (size_t)PTRDIFF_MAX) {
+		seterr(UNIERROR_NORM_SIZE_OVERFLOW);
+		return NULL;
+	}
+
+	result = utf8proc_map((const utf8proc_uint8_t*)s, (utf8proc_ssize_t)n, &out, options);
+	if (result < 0) {
+		switch (result) {
+		case UTF8PROC_ERROR_NOMEM:
+			seterr(UNIERROR_NORM_ALLOCATION_FAILED);
+			break;
+		case UTF8PROC_ERROR_OVERFLOW:
+			seterr(UNIERROR_NORM_SIZE_OVERFLOW);
+			break;
+		default:
+			seterr(UNIERROR_NORM_INVALID_UTF8);
+			break;
+		}
+		return NULL;
+	}
+
+	return (char*)out;
+}
+
 size_t
 backend_next_grapheme(const char* s, size_t n)
 {
@@ -67,34 +97,13 @@ backend_valid_utf8(const char* s, size_t n)
 }
 
 char*
-backend_normalise(const char* s, size_t n, int compose, unierror_type* error)
+backend_casefold(const char* s, size_t n, unierror_type* error)
 {
-	utf8proc_uint8_t* out;
-	unsigned int options;
-	utf8proc_ssize_t result;
-
-	if (n > (size_t)PTRDIFF_MAX) {
-		seterr(UNIERROR_NORM_SIZE_OVERFLOW);
-		return NULL;
-	}
-
-	options = UTF8PROC_STABLE | (compose ? UTF8PROC_COMPOSE : UTF8PROC_DECOMPOSE);
-	result = utf8proc_map((const utf8proc_uint8_t*)s, (utf8proc_ssize_t)n, &out, options);
-	if (result < 0) {
-		switch (result) {
-		case UTF8PROC_ERROR_NOMEM:
-			seterr(UNIERROR_NORM_ALLOCATION_FAILED);
-			break;
-		case UTF8PROC_ERROR_OVERFLOW:
-			seterr(UNIERROR_NORM_SIZE_OVERFLOW);
-			break;
-		default:
-			seterr(UNIERROR_NORM_INVALID_UTF8);
-			break;
-		}
-		return NULL;
-	}
-
-	return (char*)out;
+	return map(s, n, UTF8PROC_CASEFOLD, error);
 }
 
+char*
+backend_normalise(const char* s, size_t n, int compose, unierror_type* error)
+{
+	return map(s, n, UTF8PROC_STABLE | (compose ? UTF8PROC_COMPOSE : UTF8PROC_DECOMPOSE), error);
+}

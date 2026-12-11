@@ -26,6 +26,15 @@ const char* uniat(const char* s, size_t i);
    NULL if i is out of bounds */
 const char* uniat_n(const char* s, size_t i, size_t);
 
+/* Returns a newly allocated, case folded string. Returns NULL and sets error
+   (if provided) on failure. The returned string should be freed */
+char* unicasefold(const char* s, unierror_type* error);
+
+/* Returns a newly allocated, case folded string, reading at most n bytes.
+   Returns NULL and sets error (if provided) on failure. The returned string
+   should be freed */
+char* unicasefold_n(const char* s, size_t n, unierror_type* error);
+
 /* Returns the size in bytes of the first grapheme in s */
 size_t unichrsize(const char* s);
 
@@ -61,12 +70,12 @@ size_t unilen(const char* s);
 size_t unilen_n(const char* s, size_t n);
 
 /* Returns a newly allocated, normalised string. Returns NULL and sets error
-   (if provided) on failure. The returned string must be freed */
+   (if provided) on failure. The returned string should be freed */
 char* uninorm(const char* s, uninorm_type form, unierror_type* error);
 
 /* Returns a newly allocated, normalised string, reading at most n bytes.
    Returns NULL and sets error (if provided) on failure. The returned string
-   must be freed */
+   should be freed */
 char* uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error);
 
 /* Returns a pointer to the last occurrence of the substring sub in s. Returns

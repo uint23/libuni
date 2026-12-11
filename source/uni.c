@@ -103,6 +103,19 @@ uniat_n(const char* s, size_t i, size_t n)
 	return NULL;
 }
 
+char*
+unicasefold(const char* s, unierror_type* error)
+{
+	return unicasefold_n(s, strlen(s), error);
+}
+
+char*
+unicasefold_n(const char* s, size_t n, unierror_type* error)
+{
+	seterr(UNIERROR_OK);
+	return backend_casefold(s, strlen_n(s, n), error);
+}
+
 size_t
 unichrsize(const char* s)
 {
