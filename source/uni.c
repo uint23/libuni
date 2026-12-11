@@ -17,6 +17,52 @@ strlen_n(const char* s, size_t n)
 	return len;
 }
 
+static const char*
+findchr(const char* s, const char* c, size_t n, int reverse, unierror_type* error)
+{
+	const char* found;
+	char* needle;
+	char* grapheme;
+	size_t step;
+	int equal;
+
+	needle = uninorm(c, UNI_NFC, error);
+	if (!needle)
+		return NULL;
+
+	if (!*needle || unichrsize(needle) != strlen(needle)) {
+		free(needle);
+		seterr(UNIERROR_CHR_INVALID_GRAPHEME);
+		return NULL;
+	}
+
+	found = NULL;
+	n = strlen_n(s, n);
+	while (n > 0) {
+		step = unichrsize_n(s, n);
+		grapheme = uninorm_n(s, step, UNI_NFC, error);
+		if (!grapheme) {
+			free(needle);
+			return NULL;
+		}
+
+		equal = strcmp(grapheme, needle) == 0;
+		free(grapheme);
+
+		if (equal) {
+			found = s;
+			if (!reverse)
+				break;
+		}
+
+		s += step;
+		n -= step;
+	}
+
+	free(needle);
+	return found;
+}
+
 const char*
 uniat(const char* s, size_t i)
 {
@@ -39,6 +85,18 @@ uniat_n(const char* s, size_t i, size_t n)
 	}
 
 	return NULL;
+}
+
+const char*
+unichr(const char* s, const char* c, unierror_type* error)
+{
+	return unichr_n(s, c, (size_t)-1, error);
+}
+
+const char*
+unichr_n(const char* s, const char* c, size_t n, unierror_type* error)
+{
+	return findchr(s, c, n, 0, error);
 }
 
 size_t
@@ -99,6 +157,8 @@ unierror(unierror_type error)
 	case UNIERROR_NORM_ALLOCATION_FAILED: return "Failed to allocate normalised string";
 	case UNIERROR_NORM_SIZE_OVERFLOW: return "Normalisation size overflow";
 
+	case UNIERROR_CHR_INVALID_GRAPHEME: return "Expected a single grapheme";
+
 	case UNIERROR_LAST:
 	default: return "Unknown error";
 	}
@@ -148,6 +208,18 @@ uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error)
 
 	len = strlen_n(s, n);
 	return backend_normalise(s, len, form == UNI_NFC, error);
+}
+
+const char*
+unirchr(const char* s, const char* c, unierror_type* error)
+{
+	return unirchr_n(s, c, (size_t)-1, error);
+}
+
+const char*
+unirchr_n(const char* s, const char* c, size_t n, unierror_type* error)
+{
+	return findchr(s, c, n, 1, error);
 }
 
 int

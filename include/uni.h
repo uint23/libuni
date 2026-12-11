@@ -16,6 +16,8 @@ typedef enum {
 	UNIERROR_NORM_ALLOCATION_FAILED,
 	UNIERROR_NORM_SIZE_OVERFLOW,
 
+	UNIERROR_CHR_INVALID_GRAPHEME,
+
 	UNIERROR_LAST
 } unierror_type;
 
@@ -25,6 +27,17 @@ const char* uniat(const char* s, size_t i);
 /* Returns a pointer to the i^th grapheme in s, reading at most n bytes. Return
    NULL if i is out of bounds */
 const char* uniat_n(const char* s, size_t i, size_t);
+
+/* Returns a pointer to the first occurrence of the grapheme c in s. Returns
+   NULL if not found. Returns NULL and sets error (if provided) on failure.
+   Note: Both graphemes are NFC normalised before comparison */
+const char* unichr(const char* s, const char* c, unierror_type* error);
+
+/* Returns a pointer to the first occurrence of the grapheme c in s, reading at
+   most n bytes from s. Returns NULL if not found. Returns NULL and sets error
+   (if provided) on failure.
+   Note: Both graphemes are NFC normalised before comparison */
+const char* unichr_n(const char* s, const char* c, size_t n, unierror_type* error);
 
 /* Returns the size in bytes of the first grapheme in s */
 size_t unichrsize(const char* s);
@@ -37,8 +50,8 @@ size_t unichrsize_n(const char* s, size_t n);
      0 if s1 = s2
      1 if s1 > s2
    Returns 2 and sets error (if provided) on failure
-   Note: Both strings are NFC normalised before comparison in byte
-         order. For byte-for-byte comparison, use strcmp() */
+   Note: Both strings are NFC normalised before comparison. For byte-for-byte
+         comparison, use strcmp() */
 int unicmp(const char* s1, const char* s2, unierror_type* error);
 
 /* Returns
@@ -47,8 +60,8 @@ int unicmp(const char* s1, const char* s2, unierror_type* error);
      1 if s1 > s2
    reading at most n bytes from each string. Returns 2 and sets error (if
    provided) on failure
-   Note: Both strings are NFC normalised before comparison in byte
-         order. For byte-for-byte comparison, use strcmp() */
+   Note: Both strings are NFC normalised before comparison. For byte-for-byte
+         comparison, use strcmp() */
 int unicmp_n(const char* s1, const char* s2, size_t n, unierror_type* error);
 
 /* Returns a string with the error message */
@@ -68,6 +81,17 @@ char* uninorm(const char* s, uninorm_type form, unierror_type* error);
    Returns NULL and sets error (if provided) on failure. The returned string
    must be freed */
 char* uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error);
+
+/* Returns a pointer to the last occurrence of the grapheme c in s. Returns
+   NULL if not found. Returns NULL and sets error (if provided) on failure.
+   Note: Both graphemes are NFC normalised before comparison */
+const char* unirchr(const char* s, const char* c, unierror_type* error);
+
+/* Returns a pointer to the last occurrence of the grapheme c in s, reading at
+   most n bytes from s. Returns NULL if not found. Returns NULL and sets error
+   (if provided) on failure.
+   Note: Both graphemes are NFC normalised before comparison */
+const char* unirchr_n(const char* s, const char* c, size_t n, unierror_type* error);
 
 /* Returns 1 if provided string is valid. Returns 0 if not valid */
 int univalid(const char* s);
