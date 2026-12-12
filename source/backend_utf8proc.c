@@ -78,6 +78,16 @@ backend_next_grapheme(const char* s, size_t n)
 	return pos;
 }
 
+size_t
+backend_next_rune(const char* s, size_t n)
+{
+	utf8proc_int32_t rune;
+	utf8proc_ssize_t step;
+
+	step = utf8proc_iterate((const utf8proc_uint8_t*)s, decodelen(n), &rune);
+	return step > 0 ? (size_t)step : 1;
+}
+
 int
 backend_valid_utf8(const char* s, size_t n)
 {

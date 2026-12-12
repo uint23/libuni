@@ -6,7 +6,7 @@ CPPFLAGS = -I../include
 LDFLAGS = -L../build -L../vendor/utf8proc
 LIBS = -luni -lutf8proc
 
-TESTS = at casefold charsize cmp iter len norm str valid
+TESTS = at casefold charsize cmp iter len norm rune str valid
 
 all: ${TESTS}
 

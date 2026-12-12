@@ -17,6 +17,54 @@ strlen_n(const char* s, size_t n)
 	return len;
 }
 
+static const char*
+at(const char* s, size_t i, size_t n, size_t (*size)(const char*, size_t))
+{
+	size_t step;
+
+	while (n > 0 && *s) {
+		if (i == 0)
+			return s;
+
+		step = size(s, n);
+		s += step;
+		n -= step;
+		i--;
+	}
+
+	return NULL;
+}
+
+static size_t
+len(const char* s, size_t n, size_t (*size)(const char*, size_t))
+{
+	size_t len, count, step;
+
+	len = strlen_n(s, n);
+	count = 0;
+
+	while (len > 0) {
+		step = size(s, len);
+		s += step;
+		len -= step;
+		count++;
+	}
+
+	return count;
+}
+
+static const char*
+next(const char* s, size_t n, size_t (*size)(const char*, size_t))
+{
+	size_t step;
+
+	step = size(s, n);
+	if (step == 0 || step == n || s[step] == '\0')
+		return NULL;
+
+	return s + step;
+}
+
 static char*
 foldnorm(const char* s, size_t n, unierror_type* error)
 {
@@ -133,19 +181,7 @@ uniat(const char* s, size_t i)
 const char*
 uniat_n(const char* s, size_t i, size_t n)
 {
-	size_t step;
-
-	while (n > 0 && *s) {
-		if (i == 0)
-			return s;
-
-		step = unichrsize_n(s, n);
-		s += step;
-		n -= step;
-		i--;
-	}
-
-	return NULL;
+	return at(s, i, n, unichrsize_n);
 }
 
 int
@@ -225,19 +261,7 @@ unilen(const char *s)
 size_t
 unilen_n(const char* s, size_t n)
 {
-	size_t len, count, step;
-
-	len = strlen_n(s, n);
-	count = 0;
-
-	while (len > 0) {
-		step = unichrsize_n(s, len);
-		s += step;
-		len -= step;
-		count++;
-	}
-
-	return count;
+	return len(s, n, unichrsize_n);
 }
 
 const char*
@@ -249,13 +273,7 @@ uninext(const char* s)
 const char*
 uninext_n(const char* s, size_t n)
 {
-	size_t step;
-
-	step = unichrsize_n(s, n);
-	if (step == 0 || step == n || s[step] == '\0')
-		return NULL;
-
-	return s + step;
+	return next(s, n, unichrsize_n);
 }
 
 char*
@@ -313,6 +331,95 @@ const char*
 unirstr_n(const char* s, const char* sub, size_t n, unierror_type* error)
 {
 	return findstr(s, sub, n, 1, error);
+}
+
+const char*
+uniruneat(const char* s, size_t i)
+{
+	return uniruneat_n(s, i, (size_t)-1);
+}
+
+const char*
+uniruneat_n(const char* s, size_t i, size_t n)
+{
+	return at(s, i, n, unirunesize_n);
+}
+
+size_t
+unirunelen(const char* s)
+{
+	return unirunelen_n(s, strlen(s));
+}
+
+size_t
+unirunelen_n(const char* s, size_t n)
+{
+	return len(s, n, unirunesize_n);
+}
+
+const char*
+unirunenext(const char* s)
+{
+	return unirunenext_n(s, (size_t)-1);
+}
+
+const char*
+unirunenext_n(const char* s, size_t n)
+{
+	return next(s, n, unirunesize_n);
+}
+
+const char*
+uniruneprev(const char* s, const char* p)
+{
+	return uniruneprev_n(s, p, (size_t)-1);
+}
+
+const char*
+uniruneprev_n(const char* s, const char* p, size_t n)
+{
+	const char* q;
+	size_t offset, step, i;
+
+	if (p <= s)
+		return NULL;
+
+	offset = (size_t)(p - s);
+	if (offset > n)
+		return NULL;
+
+	/* a rune is at most 4 bytes long */
+	for (i = 1; i <= 4 && i <= offset; i++) {
+		q = p - i;
+		if (*q == '\0')
+			return i == 1 ? NULL : p - 1;
+
+		/* p is in the middle of a rune */
+		step = unirunesize_n(q, n - (size_t)(q - s));
+		if (step > i)
+			return NULL;
+
+		/* q is not a continuation byte */
+		if (((unsigned char)*q & 0xC0) != 0x80)
+			break;
+	}
+
+	return p - 1;
+}
+
+size_t
+unirunesize(const char* s)
+{
+	return unirunesize_n(s, (size_t)-1);
+}
+
+size_t
+unirunesize_n(const char* s, size_t n)
+{
+	if (n == 0 || *s == '\0')
+		return 0;
+
+	return backend_next_rune(s, n);
 }
 
 const char*

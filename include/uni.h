@@ -2,6 +2,7 @@
 #define UNI_H
 
 #include <stddef.h>
+#include <limits.h>
 
 typedef enum {
 	UNI_NFC, /* TODO */
@@ -18,6 +19,12 @@ typedef enum {
 
 	UNIERROR_LAST
 } unierror_type;
+
+#if UINT_MAX >= 0x10FFFFUL /* at least 32 bits */
+	typedef unsigned int unirune;
+#else
+	typedef unsigned long unirune;
+#endif
 
 /* Returns a pointer to the i^th grapheme in s. Returns NULL if i is out of bounds */
 const char* uniat(const char* s, size_t i);
@@ -126,6 +133,41 @@ const char* unirstr(const char* s, const char* sub, unierror_type* error);
    Note: Both strings are NFC normalised before comparison. Only whole
          graphemes are matched. Returns s if sub is empty */
 const char* unirstr_n(const char* s, const char* sub, size_t n, unierror_type* error);
+
+/* Returns a pointer to the i^th rune in s. Returns NULL if i is out of bounds */
+const char* uniruneat(const char* s, size_t i);
+
+/* Returns a pointer to the i^th rune in s, reading at most n bytes. Returns
+   NULL if i is out of bounds */
+const char* uniruneat_n(const char* s, size_t i, size_t n);
+
+/* Returns the length of a string s in runes */
+size_t unirunelen(const char* s);
+
+/* Returns the length of a string s in runes, reading at most n bytes */
+size_t unirunelen_n(const char* s, size_t n);
+
+/* Returns a pointer to the next rune in s. Returns NULL if there is no
+   next rune */
+const char* unirunenext(const char* s);
+
+/* Returns a pointer to the next rune in s, reading at most n bytes.
+   Returns NULL if there is no next rune */
+const char* unirunenext_n(const char* s, size_t n);
+
+/* Returns a pointer to the rune before p in s. Returns NULL if p is not a
+   rune boundary or there is no previous rune */
+const char* uniruneprev(const char* s, const char* p);
+
+/* Returns a pointer to the rune before p in s, reading at most n bytes.
+   Returns NULL if p is not a rune boundary or there is no previous rune */
+const char* uniruneprev_n(const char* s, const char* p, size_t n);
+
+/* Returns the size in bytes of the first rune in s */
+size_t unirunesize(const char* s);
+
+/* Returns the size of the first rune in s in bytes, reading at most n bytes */
+size_t unirunesize_n(const char* s, size_t n);
 
 /* Returns a pointer to the first occurrence of the substring sub in s. Returns
    NULL if not found. Returns NULL and sets error (if provided) on failure.
