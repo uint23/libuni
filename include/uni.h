@@ -141,6 +141,24 @@ const char* uniruneat(const char* s, size_t i);
    NULL if i is out of bounds */
 const char* uniruneat_n(const char* s, size_t i, size_t n);
 
+/* Returns the number of bytes read after decoding the first rune of s into
+   rune. Returns 0 on failure */
+size_t unirunedec(const char* s, unirune* rune);
+
+/* Returns the number of bytes read after decoding the first rune of s into
+   rune, reading at most n bytes. Returns 0 on failure */
+size_t unirunedec_n(const char* s, size_t n, unirune* rune);
+
+/* Returns the number of bytes written after encoding rune into s. Returns 0 on
+   failure.
+   Note: s must have space for at least 4 bytes. No nul terminator is written */
+size_t uniruneenc(char* s, unirune rune);
+
+/* Returns the number of bytes written after encoding rune into s, reading at
+   most n bytes. Returns 0 on failure.
+   Note: s must have space for at least 4 bytes. No nul terminator is written */
+size_t uniruneenc_n(char* s, size_t n, unirune rune);
+
 /* Returns the length of a string s in runes */
 size_t unirunelen(const char* s);
 

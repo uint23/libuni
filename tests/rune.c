@@ -1,6 +1,7 @@
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 #include <uni.h>
 
 int
@@ -9,6 +10,9 @@ main(void)
 	const char* s = "ae\xCC\x81日";
 	const char buf[] = { 'a', '\xC3', '\xA9' };
 	const char bad[] = { '\xFF', '\x80', 'a', '\0' };
+
+	char out[5] = "xxxx";
+	unirune r;
 
 	/* rune and grapheme distinction */
 	assert(unilen(s) == 3);
@@ -41,6 +45,21 @@ main(void)
 	assert(uniruneprev(bad, bad + 2) == bad + 1);
 	assert(uniruneprev(bad, bad + 1) == bad);
 	assert(unirunelen_n("a\0b", 3) == 1);
+
+	/* encoding and decoding */
+	assert(unirunedec("日", &r) == 3 && r == 0x65E5);
+	assert(uniruneenc(out, r) == 3);
+	assert(memcmp(out, "日x", 4) == 0);
+	assert(unirunedec_n(buf + 1, 2, &r) == 2 && r == 0xE9);
+	assert(unirunedec_n(buf + 1, 1, &r) == 0 && r == 0xE9);
+	assert(unirunedec_n(buf, 0, &r) == 0);
+	assert(unirunedec(bad, &r) == 0);
+	assert(uniruneenc_n(out, 2, 0x65E5) == 0);
+	assert(uniruneenc(out, 0xD800) == 0);
+	assert(uniruneenc(out, 0x110000) == 0);
+	assert(memcmp(out, "日x", 4) == 0);
+	assert(uniruneenc(out, 0) == 1 && out[0] == '\0');
+	assert(unirunedec(out, &r) == 1 && r == 0);
 
 	puts(__FILE__ ": \033[32mOK\033[0m");
 

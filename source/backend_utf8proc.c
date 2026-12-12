@@ -88,6 +88,41 @@ backend_next_rune(const char* s, size_t n)
 	return step > 0 ? (size_t)step : 1;
 }
 
+size_t
+backend_rune_dec(const char* s, size_t n, unirune* rune)
+{
+	utf8proc_int32_t r;
+	utf8proc_ssize_t step;
+
+	step = utf8proc_iterate((const utf8proc_uint8_t*)s, decodelen(n), &r);
+	if (step <= 0)
+		return 0;
+
+	*rune = (unirune)r;
+	return (size_t)step;
+}
+
+size_t
+backend_rune_enc(char* s, size_t n, unirune rune)
+{
+	utf8proc_uint8_t buf[4];
+	utf8proc_ssize_t step;
+	size_t i;
+
+	/* check range before converting to i32 */
+	if (rune > 0x10FFFFUL || !utf8proc_codepoint_valid((utf8proc_int32_t)rune))
+		return 0;
+
+	step = utf8proc_encode_char((utf8proc_int32_t)rune, buf);
+	if (step <= 0 || (size_t)step > n)
+		return 0;
+
+	for (i = 0; i < (size_t)step; i++)
+		s[i] = (char)buf[i];
+
+	return (size_t)step;
+}
+
 int
 backend_valid_utf8(const char* s, size_t n)
 {

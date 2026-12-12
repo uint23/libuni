@@ -346,6 +346,33 @@ uniruneat_n(const char* s, size_t i, size_t n)
 }
 
 size_t
+unirunedec(const char* s, unirune* rune)
+{
+	return unirunedec_n(s, (size_t)-1, rune);
+}
+
+size_t
+unirunedec_n(const char* s, size_t n, unirune* rune)
+{
+	if (n == 0 || !rune)
+		return 0;
+
+	return backend_rune_dec(s, n, rune);
+}
+
+size_t
+uniruneenc(char* s, unirune rune)
+{
+	return uniruneenc_n(s, 4, rune);
+}
+
+size_t
+uniruneenc_n(char* s, size_t n, unirune rune)
+{
+	return backend_rune_enc(s, n, rune);
+}
+
+size_t
 unirunelen(const char* s)
 {
 	return unirunelen_n(s, strlen(s));
@@ -400,8 +427,11 @@ uniruneprev_n(const char* s, const char* p, size_t n)
 			return NULL;
 
 		/* q is not a continuation byte */
-		if (((unsigned char)*q & 0xC0) != 0x80)
+		if (((unsigned char)*q & 0xC0) != 0x80) {
+			if (step == i)
+				return q;
 			break;
+		}
 	}
 
 	return p - 1;
