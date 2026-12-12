@@ -65,6 +65,7 @@ next(const char* s, size_t n, size_t (*size)(const char*, size_t))
 	return s + step;
 }
 
+/* NFD(casefold(NFD(s))) */
 static char*
 foldnorm(const char* s, size_t n, unierror_type* error)
 {
@@ -240,15 +241,15 @@ const char*
 unierror(unierror_type error)
 {
 	switch (error) {
-	case UNIERROR_OK: return "No error";
+	case UNIERROR_OK: return "no error";
 
-	case UNIERROR_NORM_UNKNOWN_TYPE: return "Unknown normalisation type";
-	case UNIERROR_NORM_INVALID_UTF8: return "Cannot normalise invalid UTF-8";
-	case UNIERROR_NORM_ALLOCATION_FAILED: return "Failed to allocate normalised string";
-	case UNIERROR_NORM_SIZE_OVERFLOW: return "Normalisation size overflow";
+	case UNIERROR_NORM_UNKNOWN_TYPE: return "unknown normalisation type";
+	case UNIERROR_INVALID_UTF8: return "invalid UTF-8";
+	case UNIERROR_ALLOCATION_FAILED: return "failed to allocate memory";
+	case UNIERROR_SIZE_OVERFLOW: return "size overflow";
 
 	case UNIERROR_LAST:
-	default: return "Unknown error";
+	default: return "unknown error";
 	}
 }
 

@@ -28,11 +28,11 @@ main(void)
 
 	/* failure */
 	assert(unicmp("\xFF", "a", &err) > 1);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unicmp("a", "\xFF", &err) > 1);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unicmp_n("a", "é", 1, &err) > 1);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unicmp("\xFF", "a", NULL) > 1);
 	assert(unicmp("a", "b", &err) == -1);
 	assert(err == UNIERROR_OK);
@@ -48,9 +48,9 @@ main(void)
 	assert(unicasecmp_n("A\0x", "a\0y", 3, NULL) == 0);
 	assert(unicasecmp_n("A", "b", 0, NULL) == 0);
 	assert(unicasecmp("a", "\xFF", &err) > 1);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unicasecmp_n("é", "a", 1, &err) > 1);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unicasecmp("A", "a", &err) == 0);
 	assert(err == UNIERROR_OK);
 

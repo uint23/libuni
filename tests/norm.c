@@ -57,9 +57,9 @@ main(void)
 
 	/* failure */
 	assert(uninorm("\xFF", UNI_NFC, &err) == NULL);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(uninorm_n("e\xCC\x81", 2, UNI_NFC, &err) == NULL);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(uninorm("abc", (uninorm_type)-1, &err) == NULL);
 	assert(err == UNIERROR_NORM_UNKNOWN_TYPE);
 	assert(uninorm_n("abc", 3, (uninorm_type)-1, &err) == NULL);

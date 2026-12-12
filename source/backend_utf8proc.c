@@ -20,7 +20,7 @@ map(const char* s, size_t n, unsigned int options, unierror_type* error)
 	utf8proc_ssize_t result;
 
 	if (n > (size_t)PTRDIFF_MAX) {
-		seterr(UNIERROR_NORM_SIZE_OVERFLOW);
+		seterr(UNIERROR_SIZE_OVERFLOW);
 		return NULL;
 	}
 
@@ -28,13 +28,13 @@ map(const char* s, size_t n, unsigned int options, unierror_type* error)
 	if (result < 0) {
 		switch (result) {
 		case UTF8PROC_ERROR_NOMEM:
-			seterr(UNIERROR_NORM_ALLOCATION_FAILED);
+			seterr(UNIERROR_ALLOCATION_FAILED);
 			break;
 		case UTF8PROC_ERROR_OVERFLOW:
-			seterr(UNIERROR_NORM_SIZE_OVERFLOW);
+			seterr(UNIERROR_SIZE_OVERFLOW);
 			break;
 		default:
-			seterr(UNIERROR_NORM_INVALID_UTF8);
+			seterr(UNIERROR_INVALID_UTF8);
 			break;
 		}
 		return NULL;
@@ -159,3 +159,4 @@ backend_normalise(const char* s, size_t n, uninorm_type form, unierror_type* err
 
 	return map(s, n, options, error);
 }
+

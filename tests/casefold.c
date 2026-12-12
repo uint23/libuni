@@ -39,9 +39,9 @@ main(void)
 
 	/* failure */
 	assert(unicasefold("\xFF", &err) == NULL);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unicasefold_n("é", 1, &err) == NULL);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 
 	puts(__FILE__ ": \033[32mOK\033[0m");
 

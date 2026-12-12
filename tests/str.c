@@ -36,13 +36,13 @@ main(void)
 
 	/* failure */
 	assert(unistr(s, "\xFF", &err) == NULL);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unistr("a\xFF", "ab", &err) == NULL);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unirstr("a\xFF", "a", &err) == NULL);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 	assert(unistr_n("é", "é", 1, &err) == NULL);
-	assert(err == UNIERROR_NORM_INVALID_UTF8);
+	assert(err == UNIERROR_INVALID_UTF8);
 
 	puts(__FILE__ ": \033[32mOK\033[0m");
 
