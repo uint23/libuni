@@ -289,13 +289,14 @@ uninorm_n(const char* s, size_t n, uninorm_type form, unierror_type* error)
 
 	seterr(UNIERROR_OK);
 
-	if (form != UNI_NFC && form != UNI_NFD) {
+	if (form != UNI_NFC && form != UNI_NFD &&
+	    form != UNI_NFKC && form != UNI_NFKD) {
 		seterr(UNIERROR_NORM_UNKNOWN_TYPE);
 		return NULL;
 	}
 
 	len = strlen_n(s, n);
-	return backend_normalise(s, len, form == UNI_NFC, error);
+	return backend_normalise(s, len, form, error);
 }
 
 const char*

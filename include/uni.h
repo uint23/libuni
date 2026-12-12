@@ -5,8 +5,10 @@
 #include <limits.h>
 
 typedef enum {
-	UNI_NFC, /* TODO */
-	UNI_NFD  /* TODO */
+	UNI_NFC,  /* canonical composition */
+	UNI_NFD,  /* canonical decomposition */
+	UNI_NFKC, /* compatibility composition */
+	UNI_NFKD  /* compatibility decomposition */
 } uninorm_type;
 
 typedef enum {

@@ -148,7 +148,14 @@ backend_casefold(const char* s, size_t n, unierror_type* error)
 }
 
 char*
-backend_normalise(const char* s, size_t n, int compose, unierror_type* error)
+backend_normalise(const char* s, size_t n, uninorm_type form, unierror_type* error)
 {
-	return map(s, n, UTF8PROC_STABLE | (compose ? UTF8PROC_COMPOSE : UTF8PROC_DECOMPOSE), error);
+	unsigned int options;
+
+	options = UTF8PROC_STABLE;
+	options |= (form == UNI_NFC || form == UNI_NFKC) ? UTF8PROC_COMPOSE : UTF8PROC_DECOMPOSE;
+	if (form == UNI_NFKC || form == UNI_NFKD)
+		options |= UTF8PROC_COMPAT;
+
+	return map(s, n, options, error);
 }

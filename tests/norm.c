@@ -43,6 +43,10 @@ main(void)
 	check("e\xCC\x81", UNI_NFC, "\xC3\xA9");
 	check("\xC3\xA9", UNI_NFD, "e\xCC\x81");
 	check("", UNI_NFC, "");
+	check("ﬁé", UNI_NFKC, "fié");
+	check("ﬁé", UNI_NFKD, "fie\xCC\x81");
+	check_n("ﬁx", 3, UNI_NFKC, "fi");
+	check_n("ﬁx", 3, UNI_NFKD, "fi");
 
 	/* byte limits */
 	check_n("e\xCC\x81" "x", 3, UNI_NFC, "\xC3\xA9");
