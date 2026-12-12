@@ -4,6 +4,10 @@
 #include <stddef.h>
 #include <limits.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum {
 	UNI_NFC,  /* canonical composition */
 	UNI_NFD,  /* canonical decomposition */
@@ -208,6 +212,10 @@ int univalid(const char* s);
 /* Returns 1 if provided string is valid, reading at most n bytes. Returns 0 if
    not valid */
 int univalid_n(const char* s, size_t n);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* UNI_H */
 
