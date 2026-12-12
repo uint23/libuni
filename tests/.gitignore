@@ -1,5 +1,4 @@
 *
 !*.c
-!Makefile
+!meson.build
 !.gitignore
-
