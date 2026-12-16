@@ -26,10 +26,17 @@ typedef enum {
 	UNIERROR_LAST
 } unierror_type;
 
-#if UINT_MAX >= 0x10FFFFUL /* at least 32 bits */
+#ifdef UNI_LEAST_U32_HEADER
+	#include UNI_LEAST_U32_HEADER
+#endif
+#ifdef UNI_LEAST_U32
+	typedef UNI_LEAST_U32 unirune;
+#elif UINT_MAX >= 0xFFFFFFFFUL
 	typedef unsigned int unirune;
-#else
+#elif ULONG_MAX >= 0xFFFFFFFFUL
 	typedef unsigned long unirune;
+#else
+	#error No unsigned integer type of at least 32 bits available
 #endif
 
 /* Returns a pointer to the i^th grapheme in s. Returns NULL if i is out of bounds */

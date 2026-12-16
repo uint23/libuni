@@ -128,6 +128,11 @@ cc -shared -o libuni.so uni.o backend_utf8proc.o utf8proc.o
 cc -dynamiclib -o libuni.dylib uni.o backend_utf8proc.o utf8proc.o
 ```
 
+#### Other Platforms
+To override the automatic `unirune` type selection, you can define
+`UNI_LEAST_U32` to provide a type that is at least 32 bits wide (and
+`UNI_LEAST_U32_HEADER` if a separate header is also needed)
+
 ### Testing
 
 **libuni is untested on Windows!**
