@@ -56,9 +56,13 @@ for (const char* p = s; p && *p; p = unirunenext(p))
 ```c
 const char* s = "a黒👨‍💻b";
 
-const char* p = uniat(s, 2);
+const char* g = uniat(s, 2); // grapheme
 printf("%.*s\n", (int)unichrsize(p), p);
 // 👨‍💻
+
+const char* r = uniruneat(s, 2); // rune
+printf("%.*s\n", (int)unirunesize(p), p);
+// 👨
 ```
 
 #### Comparison
@@ -76,6 +80,26 @@ provided string is _not_ modified.
 ```c
 unistr("cafe\xCC\x81", "é", NULL);  // => !null
 unistr("👨🏽‍💻", "👨", NULL); // => null
+```
+
+#### Tables
+Tables of offsets are supported. These can make lookups significantly faster on
+long strings.
+
+```c
+const char* s = "a黒👨‍💻b";
+unierror_type error;
+size_t* table = NULL;
+size_t table_len = 0;
+
+unitable(s, &table, &table_len, &error);
+
+if (error == UNIERROR_OK && table_len > 2) {
+        const char* r = s + table[2];
+    	printf("%.*s\n", (int)unichrsize(r), r);
+}
+
+free(table);
 ```
 
 ### Building
