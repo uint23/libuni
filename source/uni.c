@@ -466,6 +466,47 @@ unistr_n(const char* s, const char* sub, size_t n, unierror_type* error)
 	return findstr(s, sub, n, 0, error);
 }
 
+void
+unitable(const char* s, size_t** table, size_t* len, unierror_type* error)
+{
+	unitable_n(s, (size_t)-1, table, len, error);
+}
+
+void
+unitable_n(const char* s, size_t n, size_t** table, size_t* len, unierror_type* error)
+{
+	size_t slen, i, off;
+	size_t* tmp;
+
+	seterr(UNIERROR_OK);
+
+	slen = unilen_n(s, n);
+
+	if (slen >= (size_t)-1 / sizeof(**table)) {
+		seterr(UNIERROR_SIZE_OVERFLOW);
+		return;
+	}
+
+	if (!*table || *len < slen) {
+		tmp = realloc(*table, sizeof(**table) * (slen + 1));
+		if (!tmp) {
+			seterr(UNIERROR_ALLOCATION_FAILED);
+			return;
+		}
+		*table = tmp;
+	}
+
+	off = 0;
+
+	for (i = 0; i < slen; i++) {
+		(*table)[i] = off;
+		off += unichrsize_n(s + off, n - off);
+	}
+
+	(*table)[slen] = off;
+	*len = slen;
+}
+
 int
 univalid(const char* s)
 {

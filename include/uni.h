@@ -66,12 +66,12 @@ int unicasecmp(const char* s1, const char* s2, unierror_type* error);
 int unicasecmp_n(const char* s1, const char* s2, size_t n, unierror_type* error);
 
 /* Returns a newly allocated, case folded string. Returns NULL and sets error
-   (if provided) on failure. The returned string should be freed */
+   (if provided) on failure. The returned string is dynamically allocated */
 char* unicasefold(const char* s, unierror_type* error);
 
 /* Returns a newly allocated, case folded string, reading at most n bytes.
    Returns NULL and sets error (if provided) on failure. The returned string
-   should be freed */
+   is dynamically allocated */
 char* unicasefold_n(const char* s, size_t n, unierror_type* error);
 
 /* Returns the size in bytes of the first grapheme in s */
@@ -212,6 +212,13 @@ const char* unistr(const char* s, const char* sub, unierror_type* error);
    Note: Both strings are NFC normalised before comparison. Only whole
          graphemes are matched. Returns s if sub is empty */
 const char* unistr_n(const char* s, const char* sub, size_t n, unierror_type* error);
+
+/* Creates a table of offsets for string s. Table is dynamically allocated */
+void unitable(const char* s, size_t** table, size_t* len, unierror_type* error);
+
+/* Creates a table of offsets for string s, reading at most n bytes. The table
+   is dynamically allocated */
+void unitable_n(const char* s, size_t n, size_t** table, size_t* len, unierror_type* error);
 
 /* Returns 1 if provided string is valid. Returns 0 if not valid */
 int univalid(const char* s);
